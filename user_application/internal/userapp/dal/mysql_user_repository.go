@@ -57,3 +57,46 @@ func (r *MySQLUserRepository) GetByID(ctx context.Context, id int) (*logic.User,
 		UpdatedAt:  row.UpdatedAt,
 	}, nil
 }
+
+func (r *MySQLUserRepository) CheckExistsByEmail(ctx context.Context, email string) (bool, error) {
+	const query = "SELECT COUNT(*) FROM users WHERE email=?"
+
+	var count int
+	err := r.db.QueryRowContext(ctx, query, email).Scan(&count)
+	if err != nil {
+		return false, fmt.Errorf("select: %w", err)
+	}
+
+	return count > 0, nil
+}
+
+func (r *MySQLUserRepository) Create(ctx context.Context, user *logic.NewUser) (int, error) {
+	const query = `
+		INSERT INTO users (
+			first_name,
+			middle_name,
+			last_name,
+			age,
+			email
+		) VALUES (?, ?, ?, ?, ?)`
+
+	args := []any{
+		user.FirstName,
+		user.MiddleName,
+		user.LastName,
+		user.Age,
+		user.Email,
+	}
+
+	result, err := r.db.ExecContext(ctx, query, args...)
+	if err != nil {
+		return 0, fmt.Errorf("insert: %w", err)
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return 0, fmt.Errorf("get last insert id: %w", err)
+	}
+
+	return int(id), nil
+}
