@@ -1,0 +1,4 @@
+{
+    "server_address": "0.0.0.0:8080",
+    "mysql_connection_string": "dockeruser:dockerpass@tcp(localhost:3306)/hands_on_go?parseTime=true"
+}

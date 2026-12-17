@@ -1,16 +1,18 @@
 package restapi
 
-import (
-	"net/http"
-)
+import "net/http"
 
-func NewRouter(usersController *UsersController, errorResponseAdapter *errorResponseAdapter) http.Handler {
+func NewRootRouter(
+	usersController *UsersController,
+	errorResponseAdapter *errorResponseAdapter,
+) http.Handler {
 	m := muxer{
 		router:               http.NewServeMux(),
 		errorResponseAdapter: errorResponseAdapter,
 	}
 
 	m.HandleErrFunc("GET /users/{user_id}", usersController.GetUser)
+	m.HandleErrFunc("POST /users", usersController.Create)
 
 	return m.router
 }

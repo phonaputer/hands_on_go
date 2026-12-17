@@ -8,9 +8,11 @@ import (
 type Component struct {
 	RootRouter http.Handler
 
-	usersController      *UsersController
-	jsonUsersMapper      jsonUsersMapper
 	errorResponseAdapter *errorResponseAdapter
+
+	usersController    *UsersController
+	jsonUsersMapper    jsonUsersMapper
+	jsonUsersValidator jsonUsersValidator
 }
 
 type Dependencies struct {
@@ -21,13 +23,17 @@ func NewComponent(d *Dependencies) *Component {
 	var c Component
 
 	c.jsonUsersMapper = newJSONUsersMapper()
+	c.jsonUsersValidator = newJSONUsersValidator()
+
 	c.usersController = NewUsersController(
 		d.UserCRUD,
-		&c.jsonUsersMapper,
+		c.jsonUsersMapper,
+		c.jsonUsersValidator,
 	)
+
 	c.errorResponseAdapter = newErrorResponseAdapter()
 
-	c.RootRouter = NewRouter(c.usersController, c.errorResponseAdapter)
+	c.RootRouter = NewRootRouter(c.usersController, c.errorResponseAdapter)
 
 	return &c
 }

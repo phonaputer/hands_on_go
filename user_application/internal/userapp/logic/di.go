@@ -5,13 +5,13 @@ type Component struct {
 }
 
 type Dependencies struct {
-	UserRepository UserRepository
+	UsersRepository UserRepository
 }
 
 func NewComponent(d *Dependencies) *Component {
 	var c Component
 
-	c.UserCRUDImpl = newUserCRUDImpl(d.UserRepository)
+	c.UserCRUDImpl = newUserCRUDImpl(d.UsersRepository)
 
 	return &c
 }

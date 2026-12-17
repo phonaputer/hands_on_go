@@ -2,7 +2,6 @@ package restapi
 
 import (
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"userapp/internal/userapp/logic"
@@ -23,22 +22,22 @@ func (e *errorResponseAdapter) WithErrResp(next errHTTPHandlerFunc) http.Handler
 			return
 		}
 
-		fmt.Println("error handling request:" + err.Error())
-
-		e.writeRespnse(err, w, r)
+		e.writeResponse(err, w, r)
 	}
 }
 
-func (e *errorResponseAdapter) writeRespnse(
+func (e *errorResponseAdapter) writeResponse(
 	err error,
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
 	switch {
-	case errors.Is(err, logic.ErrUserNoFound):
+	case errors.Is(err, logic.ErrUserNotFound):
 		w.WriteHeader(http.StatusNotFound)
+
 	case errors.Is(err, logic.ErrInvalidInput):
 		w.WriteHeader(http.StatusBadRequest)
+
 	default:
 		w.WriteHeader(http.StatusInternalServerError)
 	}
