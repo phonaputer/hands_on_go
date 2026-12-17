@@ -1,8 +1,7 @@
 package userapp
 
 import (
-	"fmt"
-	"net/http"
+	"log/slog"
 	"userapp/internal/userapp/dal"
 	"userapp/internal/userapp/logic"
 	"userapp/internal/userapp/restapi"
@@ -13,11 +12,18 @@ import (
 )
 
 func Run() {
-	db, err := sqlx.Open("mysql", "dockeruser:dockerpass@tcp(localhost:3306)/hands_on_go?parseTime=true")
+	// 1. Load config
+	config, err := loadConfig()
 	if err != nil {
 		panic(err)
 	}
-	defer db.Close()
+
+	// 2. Setup the application
+
+	db, err := sqlx.Open("mysql", config.MySQLURL)
+	if err != nil {
+		panic(err)
+	}
 
 	dataAccessLayer := dal.NewComponent(&dal.Dependencies{
 		DB: db,
@@ -28,18 +34,15 @@ func Run() {
 	})
 
 	restAPI := restapi.NewComponent(&restapi.Dependencies{
-		UserCRUD: logicLayer.UserCRUDImpl,
+		UserCRUD:          logicLayer.UserCRUDImpl,
+		HTTPServerAddress: config.ServerAddress,
 	})
 
-	s := &http.Server{
-		Addr:    ":8080",
-		Handler: restAPI.RootRouter,
-	}
+	// 3. Run the application
+	restAPI.GracefulServer.ListenAndServe()
 
-	fmt.Println("listening on port 8080")
+	// 4. Tear down the application
 
-	err = s.ListenAndServe()
-	if err != nil {
-		panic(err)
-	}
+	slog.Info("Shutting down application")
+	db.Close()
 }

@@ -6,7 +6,11 @@ import (
 )
 
 type Component struct {
-	RootRouter http.Handler
+	GracefulServer *GracefulServer
+
+	server *http.Server
+
+	rootRouter http.Handler
 
 	errorResponseAdapter *errorResponseAdapter
 
@@ -16,7 +20,8 @@ type Component struct {
 }
 
 type Dependencies struct {
-	UserCRUD logic.UserCRUD
+	UserCRUD          logic.UserCRUD
+	HTTPServerAddress string
 }
 
 func NewComponent(d *Dependencies) *Component {
@@ -33,7 +38,14 @@ func NewComponent(d *Dependencies) *Component {
 
 	c.errorResponseAdapter = newErrorResponseAdapter()
 
-	c.RootRouter = NewRootRouter(c.usersController, c.errorResponseAdapter)
+	c.rootRouter = NewRootRouter(c.usersController, c.errorResponseAdapter)
+
+	c.server = &http.Server{
+		Addr:    d.HTTPServerAddress,
+		Handler: c.rootRouter,
+	}
+
+	c.GracefulServer = newGracefulServer(c.server)
 
 	return &c
 }
